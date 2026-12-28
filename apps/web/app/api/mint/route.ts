@@ -1,5 +1,15 @@
+import { getGaslessNetwork } from "@/lib/server/gasless-config";
+import { gaslessErrors } from "@/lib/server/gasless-errors";
+import {
+	assertGaslessRequestAllowed,
+	handleGaslessRouteError,
+	jsonResponse,
+} from "@/lib/server/gasless-route";
+import {
+	parseMintRequest,
+	readJsonBody,
+} from "@/lib/server/gasless-validation";
 import { verifyAndMint } from "@/lib/server/signature-service";
-import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,26 +17,39 @@ export const maxDuration = 30;
 
 export async function POST(request: Request) {
 	try {
-		const { address, quantity, nonce, expiry, signature, networkId } =
-			await request.json();
+		assertGaslessRequestAllowed();
+
+		const body = await readJsonBody(request);
+		const input = parseMintRequest(body);
+		if (!getGaslessNetwork(input.chainId)) {
+			throw gaslessErrors.unsupportedNetwork();
+		}
+
 		const result = await verifyAndMint(
-			address,
-			quantity,
-			nonce,
-			expiry,
-			signature,
-			networkId,
+			input.address,
+			input.quantity,
+			input.nonce,
+			input.expiry,
+			input.signature,
+			input.chainId,
 		);
 
-		return NextResponse.json(result);
+		if ("status" in result) {
+			return jsonResponse(
+				{
+					transactionHash: result.transactionHash,
+					blockNumber: null,
+					status: result.status,
+				},
+				202,
+			);
+		}
+
+		return jsonResponse({
+			transactionHash: result.transactionHash,
+			blockNumber: result.blockNumber,
+		});
 	} catch (error) {
-		console.error("Failed to mint:", error);
-		return NextResponse.json(
-			{
-				error: "Failed to mint",
-				message: error instanceof Error ? error.message : String(error),
-			},
-			{ status: 500 },
-		);
+		return handleGaslessRouteError(error);
 	}
 }

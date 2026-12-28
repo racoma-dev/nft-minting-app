@@ -1,15 +1,16 @@
 import { networkConfig } from "@/config/network-config";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import MintNetworkContent from "./components/mint-network-content";
 
 interface Params {
-	params: {
+	params: Promise<{
 		networkUrl: string;
-	};
+	}>;
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-	const { networkUrl } = params;
+	const { networkUrl } = await params;
 	const network = networkConfig.find((net) => net.networkUrl === networkUrl);
 
 	const networkName = network ? network.networkName : "Unknown network";
@@ -20,6 +21,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 	};
 }
 
-export default function Page({ params }: Params) {
-	return <MintNetworkContent params={params} />;
+export default async function Page({ params }: Params) {
+	const { networkUrl } = await params;
+	const network = networkConfig.find((net) => net.networkUrl === networkUrl);
+
+	if (!network) {
+		notFound();
+	}
+
+	return <MintNetworkContent networkUrl={networkUrl} />;
 }

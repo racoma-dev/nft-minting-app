@@ -2,25 +2,14 @@
 
 import { MintResultToast } from '@/components/mint-result-toast';
 import { networkConfig } from '@/config/network-config';
-import { useWeb3ModalProvider } from '@web3modal/ethers/react';
-import { notFound } from 'next/navigation';
-import { useEffect } from 'react';
 import { useContractData } from '../hooks/use-contract-data';
 import { useMintState } from '../hooks/use-mint-state';
 import MintForm from './mint-form';
 import NetworkInfo from './network-info';
 import Slideshow from './slide-show';
 
-interface Params {
-  params: {
-    networkUrl: string;
-  };
-}
-
-export default function MintNetworkContent({ params }: Params) {
-  const { networkUrl } = params;
+export default function MintNetworkContent({ networkUrl }: { networkUrl: string }) {
   const network = networkConfig.find((net) => net.networkUrl === networkUrl);
-  const { walletProvider } = useWeb3ModalProvider();
 
   const {
     quantity,
@@ -35,13 +24,6 @@ export default function MintNetworkContent({ params }: Params) {
 
   const { maxSupply, totalSupply, maxMintAmount, error, updateTotalSupply } =
     useContractData(network);
-
-  useEffect(() => {
-    if (!network) {
-      notFound();
-      return;
-    }
-  }, [network]);
 
   if (!network) {
     return null;

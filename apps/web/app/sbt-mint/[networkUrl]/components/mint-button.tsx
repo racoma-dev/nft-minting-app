@@ -6,13 +6,17 @@ import { soulboundERC721AbiMap } from '@/config/abi-map';
 import { networkConfig } from '@/config/network-config';
 import {
   useSwitchNetwork,
+  useWalletAvailable,
   useWeb3Modal,
-  useWeb3ModalAccount,
   useWeb3ModalProvider,
-} from '@web3modal/ethers/react';
+} from '@/context/web3modal';
+import {
+  WalletNetworkAbortError,
+  switchNetworkAndWait,
+} from '@/lib/wallet-network';
 import { ethers } from 'ethers';
 import { Loader2 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface MintButtonProps {
   networkName: string;
@@ -43,9 +47,10 @@ export default function MintButton({
   const { walletProvider } = useWeb3ModalProvider();
   const { switchNetwork } = useSwitchNetwork();
   const web3Modal = useWeb3Modal();
-  const { address } = useWeb3ModalAccount();
+  const isWalletAvailable = useWalletAvailable();
   const [isNetworkSwitching, setIsNetworkSwitching] = useState(false);
   const [initialMintAttempted, setInitialMintAttempted] = useState(false);
+  const networkSwitchAbortRef = useRef<AbortController | null>(null);
   const network = networkConfig.find(
     (net) => net.networkName.toLowerCase().replace(/ /g, '-') === networkName
   );
@@ -53,6 +58,10 @@ export default function MintButton({
   const contractModule = soulboundERC721AbiMap[networkId];
 
   const handleMint = useCallback(async () => {
+    if (!isWalletAvailable) {
+      return;
+    }
+
     if (!walletProvider) {
       console.error('No wallet provider found');
       await web3Modal.open();
@@ -67,31 +76,25 @@ export default function MintButton({
     setIsMinting(true);
 
     try {
-      let provider = new ethers.BrowserProvider(walletProvider);
-      let currentNetwork = await provider.getNetwork();
+      setIsNetworkSwitching(true);
+      networkSwitchAbortRef.current?.abort();
+      const controller = new AbortController();
+      networkSwitchAbortRef.current = controller;
 
-      if (currentNetwork.chainId !== BigInt(networkId)) {
-        console.log(`Switching network to ${networkId}`);
-        setIsNetworkSwitching(true);
+      const switched = await switchNetworkAndWait({
+        targetChainId: networkId,
+        switchNetwork: () => switchNetwork(Number.parseInt(networkId, 10)),
+        getCurrentChainId: async () =>
+          (await new ethers.BrowserProvider(walletProvider).getNetwork()).chainId,
+        signal: controller.signal,
+      });
 
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Network switch timed out')), 30000)
-        );
-
-        await Promise.race([
-          (async () => {
-            await switchNetwork(Number.parseInt(networkId, 10));
-            while (currentNetwork.chainId !== BigInt(networkId)) {
-              provider = new ethers.BrowserProvider(walletProvider);
-              currentNetwork = await provider.getNetwork();
-            }
-          })(),
-          timeoutPromise,
-        ]);
-
+      const provider = new ethers.BrowserProvider(walletProvider);
+      if (switched) {
+        console.log(`Switched network to ${networkId}`);
         setCurrentNetworkId(networkId);
-        setIsNetworkSwitching(false);
       }
+      setIsNetworkSwitching(false);
 
       const signer = await provider.getSigner();
 
@@ -109,6 +112,9 @@ export default function MintButton({
       showMintSuccessToast();
       onMintSuccess();
     } catch (error) {
+      if (error instanceof WalletNetworkAbortError) {
+        return;
+      }
       console.error('Minting failed:', error);
       showMintErrorToast();
     } finally {
@@ -127,6 +133,7 @@ export default function MintButton({
     initialMintAttempted,
     contractAddress,
     contractModule,
+    isWalletAvailable,
     onMintSuccess,
   ]);
 
@@ -136,10 +143,18 @@ export default function MintButton({
     }
   }, [walletProvider, handleMint, initialMintAttempted]);
 
+  useEffect(() => {
+    return () => {
+      networkSwitchAbortRef.current?.abort();
+    };
+  }, []);
+
   const isLoading = isMinting || isNetworkSwitching;
   const buttonLabel =
     !contractAddress || !contractModule
       ? 'Not Available'
+      : !isWalletAvailable
+      ? 'Wallet Unavailable'
       : isSoldOut
       ? 'Sold Out'
       : remainingMintAmount === 0
@@ -148,7 +163,12 @@ export default function MintButton({
       ? 'Minting...'
       : 'Mint';
 
-  const isDisabled = isLoading || isSoldOut || !contractAddress || remainingMintAmount === 0;
+  const isDisabled =
+    isLoading ||
+    isSoldOut ||
+    !contractAddress ||
+    !isWalletAvailable ||
+    remainingMintAmount === 0;
 
   return (
     <Button

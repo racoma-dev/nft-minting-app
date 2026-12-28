@@ -8,21 +8,61 @@ on:
 jobs:
   run_tests:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contract
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Install dependencies
-        run: |
-          cd contract
-          yarn install
+        run: npx --yes yarn@1.22.22 install --frozen-lockfile
+
+      - name: Compile contracts
+        run: npx --yes yarn@1.22.22 compile
+
+      - name: Typecheck contracts
+        run: npx --yes yarn@1.22.22 typecheck
 
       - name: Run tests
-        run: |
-          cd contract
-          yarn test
+        run: npx --yes yarn@1.22.22 test
+
+  web_tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build Workers bundle
+        run: npm run workers:build

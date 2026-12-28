@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter";
 import "./globals.css";
 import Footer from "@/components/footer";
 import Header from "@/components/header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Web3Modal } from "@/context/web3modal";
-import { cn, getURL } from "@/lib/utils";
+import { getURL } from "@/lib/utils";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
 	metadataBase: new URL(getURL()),
@@ -26,7 +24,7 @@ export default function RootLayout({
 }>) {
 	return (
 		<html lang="ja" suppressHydrationWarning>
-			<body className={cn(inter.className, "min-h-dvh")}>
+			<body className="min-h-dvh">
 				<ThemeProvider
 					attribute="class"
 					defaultTheme="system"

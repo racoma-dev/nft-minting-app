@@ -1,25 +1,40 @@
+import { getGaslessNetwork } from "@/lib/server/gasless-config";
+import { gaslessErrors } from "@/lib/server/gasless-errors";
+import {
+	assertGaslessRequestAllowed,
+	handleGaslessRouteError,
+	jsonResponse,
+} from "@/lib/server/gasless-route";
+import {
+	parseGetMintParamsRequest,
+	readJsonBody,
+} from "@/lib/server/gasless-validation";
 import { getMintParams } from "@/lib/server/signature-service";
-import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
 	try {
-		const { address, quantity, networkId } = await request.json();
-		const mintParams = await getMintParams(address, quantity, networkId);
-		return NextResponse.json({
+		assertGaslessRequestAllowed();
+
+		const body = await readJsonBody(request);
+		const input = parseGetMintParamsRequest(body);
+		if (!getGaslessNetwork(input.chainId)) {
+			throw gaslessErrors.unsupportedNetwork();
+		}
+
+		const mintParams = await getMintParams(
+			input.address,
+			input.quantity,
+			input.chainId,
+		);
+
+		return jsonResponse({
 			...mintParams,
 			nonce: mintParams.nonce.toString(),
 		});
 	} catch (error) {
-		console.error("Failed to get mint parameters:", error);
-		return NextResponse.json(
-			{
-				error: "Failed to get mint parameters",
-				message: error instanceof Error ? error.message : String(error),
-			},
-			{ status: 500 },
-		);
+		return handleGaslessRouteError(error);
 	}
 }

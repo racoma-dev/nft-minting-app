@@ -1,12 +1,15 @@
 import { soulboundERC721AbiMap } from "@/config/abi-map";
 import type { NetworkConfig } from "@/config/network-config";
-import { useWeb3ModalAccount } from "@web3modal/ethers/react";
+import { useWeb3ModalAccount } from "@/context/web3modal";
 import { ethers } from "ethers";
 import { useCallback, useEffect, useState } from "react";
 
 export function useContractData(network: NetworkConfig | undefined) {
 	const [maxSupply, setMaxSupply] = useState<number | null>(null);
 	const [totalSupply, setTotalSupply] = useState<number | null>(null);
+	const [remainingTotalSupply, setRemainingTotalSupply] = useState<
+		number | null
+	>(null);
 	const [remainingMintAmount, setRemainingMintAmount] = useState<number | null>(
 		null,
 	);
@@ -33,13 +36,16 @@ export function useContractData(network: NetworkConfig | undefined) {
 				provider,
 			);
 
-			const [maxSupply, totalSupply] = await Promise.all([
-				contract.maxSupply(),
-				contract.totalSupply(),
-			]);
+			const [maxSupply, totalSupply, remainingTotalSupply] =
+				await Promise.all([
+					contract.maxSupply(),
+					contract.totalSupply(),
+					contract.remainingTotalSupply(),
+				]);
 
 			setMaxSupply(Number(maxSupply));
 			setTotalSupply(Number(totalSupply));
+			setRemainingTotalSupply(Number(remainingTotalSupply));
 
 			if (address) {
 				const remainingMintAmountForUser =
@@ -77,8 +83,12 @@ export function useContractData(network: NetworkConfig | undefined) {
 				provider,
 			);
 
-			const totalSupply = await contract.totalSupply();
+			const [totalSupply, remainingTotalSupply] = await Promise.all([
+				contract.totalSupply(),
+				contract.remainingTotalSupply(),
+			]);
 			setTotalSupply(Number(totalSupply));
+			setRemainingTotalSupply(Number(remainingTotalSupply));
 
 			if (address) {
 				const remainingMintAmountForUser =
@@ -94,6 +104,7 @@ export function useContractData(network: NetworkConfig | undefined) {
 	return {
 		maxSupply,
 		totalSupply,
+		remainingTotalSupply,
 		remainingMintAmount,
 		error,
 		updateTotalSupply,
