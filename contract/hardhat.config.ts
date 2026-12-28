@@ -88,91 +88,57 @@ const config: HardhatUserConfig = {
 		},
 	},
 	etherscan: {
-		apiKey: {
-			sepolia: process.env.ETHERSCAN_API_KEY || "",
-			amoy: process.env.POLYGONSCAN_API_KEY || "",
-			bsc_testnet: process.env.BSCSCAN_API_KEY || "",
-			optimism_sepolia: process.env.OPTIMISMSCAN_API_KEY || "",
-			arbitrum_sepolia: process.env.ARBITRUMSCAN_API_KEY || "",
-			base_sepolia: process.env.BASESCAN_API_KEY || "",
-			blast_sepolia: process.env.BLASTSCAN_API_KEY || "",
-			linea_sepolia: process.env.LINEASCAN_API_KEY || "",
-			bera_bartio: process.env.BARTIOSCAN_API_KEY || "",
-			zksync_sepolia: process.env.ZKSYNCSCAN_API_KEY || "", //TODO: ZKsyncの場合はデプロイ方式が異なるのでいつか修正
-		},
+		// Etherscan V2 uses one Etherscan API key for all supported chains.
+		// V2 non-supported networks (blast_sepolia, bera_bartio, zksync_sepolia)
+		// remain in `networks` but are not configured for automatic verification.
+		apiKey: process.env.ETHERSCAN_API_KEY || "",
 		customChains: [
 			{
 				network: "amoy",
 				chainId: 80002,
 				urls: {
-					apiURL: "https://api-amoy.polygonscan.com/api",
-					browserURL: "https://api-amoy.polygonscan.com",
+					apiURL: "https://api.etherscan.io/v2/api",
+					browserURL: "https://amoy.polygonscan.com",
 				},
 			},
 			{
 				network: "bsc_testnet",
 				chainId: 97,
 				urls: {
-					apiURL: "https://api-testnet.bscscan.com/api",
-					browserURL: "https://api-testnet.bscscan.com",
+					apiURL: "https://api.etherscan.io/v2/api",
+					browserURL: "https://testnet.bscscan.com",
 				},
 			},
 			{
 				network: "optimism_sepolia",
 				chainId: 11155420,
 				urls: {
-					apiURL: "https://api-sepolia-optimistic.etherscan.io/api",
-					browserURL: "https://api-sepolia-optimistic.etherscan.io",
+					apiURL: "https://api.etherscan.io/v2/api",
+					browserURL: "https://sepolia-optimism.etherscan.io",
 				},
 			},
 			{
 				network: "arbitrum_sepolia",
 				chainId: 421614,
 				urls: {
-					apiURL: "https://api-sepolia.arbiscan.io/api",
-					browserURL: "https://api-sepolia.arbiscan.io",
+					apiURL: "https://api.etherscan.io/v2/api",
+					browserURL: "https://sepolia.arbiscan.io",
 				},
 			},
 			{
 				network: "base_sepolia",
 				chainId: 84532,
 				urls: {
-					apiURL: "https://api-sepolia.basescan.org/api",
-					browserURL: "https://api-sepolia.basescan.org",
-				},
-			},
-			{
-				network: "blast_sepolia",
-				chainId: 168587773,
-				urls: {
-					apiURL:
-						"https://api.routescan.io/v2/network/testnet/evm/168587773/etherscan",
-					browserURL: "https://sepolia.blastexplorer.io",
+					apiURL: "https://api.etherscan.io/v2/api",
+					browserURL: "https://sepolia.basescan.org",
 				},
 			},
 			{
 				network: "linea_sepolia",
 				chainId: 59141,
 				urls: {
-					apiURL: "https://api-sepolia.lineascan.build/api",
-					browserURL: "https://api-sepolia.lineascan.build",
-				},
-			},
-			{
-				network: "bera_bartio",
-				chainId: 80084,
-				urls: {
-					apiURL: "https://api-bartio.beratrail.io/api",
-					browserURL: "https://api-bartio.beratrail.io",
-				},
-			},
-			//TODO: ZKsyncの場合はデプロイ方式が異なるのでいつか修正
-			{
-				network: "zksync_sepolia",
-				chainId: 300,
-				urls: {
-					apiURL: "https://api-sepolia.explorer.zksync.io/api",
-					browserURL: "https://api-sepolia.explorer.zksync.io",
+					apiURL: "https://api.etherscan.io/v2/api",
+					browserURL: "https://sepolia.lineascan.build",
 				},
 			},
 		],

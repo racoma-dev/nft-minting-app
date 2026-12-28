@@ -19,6 +19,9 @@ export interface NetworkConfig {
 	soulboundCollectionAddress: string;
 }
 
+// Active networks are limited to chains whose testnet RPC is reachable and
+// whose deployed contract bytecode was verified. Historically deployed
+// networks remain listed below in deprecatedNetworkConfig.
 export const networkConfig: NetworkConfig[] = [
 	{
 		networkId: "11155111",
@@ -26,7 +29,7 @@ export const networkConfig: NetworkConfig[] = [
 		networkUrl: "sepolia",
 		currency: "ETH",
 		explorerUrl: "https://sepolia.etherscan.io",
-		rpcUrl: "https://11155111.rpc.thirdweb.com",
+		rpcUrl: "https://ethereum-sepolia-rpc.publicnode.com",
 		faucetUrl: "https://www.alchemy.com/faucets/ethereum-sepolia",
 		mintCollectionAddress:
 			sepoliaContractAddresses["StandardERC721AModule#StandardERC721A"],
@@ -41,7 +44,7 @@ export const networkConfig: NetworkConfig[] = [
 		networkUrl: "amoy",
 		currency: "POL",
 		explorerUrl: "https://amoy.polygonscan.com",
-		rpcUrl: "https://rpc-amoy.polygon.technology",
+		rpcUrl: "https://polygon-amoy-bor-rpc.publicnode.com",
 		faucetUrl: "https://www.alchemy.com/faucets/polygon-amoy",
 		mintCollectionAddress:
 			amoyContractAddresses["StandardERC721AModule#StandardERC721A"],
@@ -49,18 +52,6 @@ export const networkConfig: NetworkConfig[] = [
 			amoyContractAddresses["GaslessERC721AModule#GaslessERC721A"],
 		soulboundCollectionAddress:
 			amoyContractAddresses["SoulboundERC721AModule#SoulboundERC721A"],
-	},
-	{
-		networkId: "97",
-		networkName: "BSC Testnet",
-		networkUrl: "bsc-testnet",
-		currency: "BNB",
-		explorerUrl: "https://testnet.bscscan.com",
-		rpcUrl: "https://bsc-testnet-dataseed.bnbchain.org",
-		faucetUrl: "https://www.bnbchain.org/en/testnet-faucet",
-		mintCollectionAddress: "", // FIXME: コントラクトをデプロイ後に変更
-		gaslessMintCollectionAddress: "", // FIXME: コントラクトをデプロイ後に変更
-		soulboundCollectionAddress: "", // FIXME: コントラクトをデプロイ後に変更
 	},
 	{
 		networkId: "11155420",
@@ -112,21 +103,6 @@ export const networkConfig: NetworkConfig[] = [
 			baseSepoliaContractAddresses["SoulboundERC721AModule#SoulboundERC721A"],
 	},
 	{
-		networkId: "168587773",
-		networkName: "Blast Sepolia",
-		networkUrl: "blast-sepolia",
-		currency: "ETH",
-		explorerUrl: "https://sepolia.blastscan.io",
-		rpcUrl: "https://sepolia.blast.io",
-		faucetUrl: "https://faucet.quicknode.com/blast/sepolia",
-		mintCollectionAddress:
-			blastSepoliaContractAddresses["StandardERC721AModule#StandardERC721A"],
-		gaslessMintCollectionAddress:
-			blastSepoliaContractAddresses["GaslessERC721AModule#GaslessERC721A"],
-		soulboundCollectionAddress:
-			blastSepoliaContractAddresses["SoulboundERC721AModule#SoulboundERC721A"],
-	},
-	{
 		networkId: "59141",
 		networkName: "Linea Sepolia",
 		networkUrl: "linea-sepolia",
@@ -140,5 +116,40 @@ export const networkConfig: NetworkConfig[] = [
 			lineaSepoliaContractAddresses["GaslessERC721AModule#GaslessERC721A"],
 		soulboundCollectionAddress:
 			lineaSepoliaContractAddresses["SoulboundERC721AModule#SoulboundERC721A"],
+	},
+];
+
+// Kept for historical reference and ABI/address bookkeeping only. These
+// networks are excluded from the active UI, direct routes, and wallet chains.
+// - BSC Testnet (97): no contracts deployed.
+// - Blast Sepolia (168587773): official RPC / dRPC unavailable and node
+//   operator ended support (https://developer.nodit.io/en/notice/2026-11-03-service/).
+export const deprecatedNetworkConfig: NetworkConfig[] = [
+	{
+		networkId: "97",
+		networkName: "BSC Testnet",
+		networkUrl: "bsc-testnet",
+		currency: "BNB",
+		explorerUrl: "https://testnet.bscscan.com",
+		rpcUrl: "https://bsc-testnet-dataseed.bnbchain.org",
+		faucetUrl: "https://www.bnbchain.org/en/testnet-faucet",
+		mintCollectionAddress: "", // FIXME: コントラクトをデプロイ後に変更
+		gaslessMintCollectionAddress: "", // FIXME: コントラクトをデプロイ後に変更
+		soulboundCollectionAddress: "", // FIXME: コントラクトをデプロイ後に変更
+	},
+	{
+		networkId: "168587773",
+		networkName: "Blast Sepolia",
+		networkUrl: "blast-sepolia",
+		currency: "ETH",
+		explorerUrl: "https://sepolia.blastscan.io",
+		rpcUrl: "https://sepolia.blast.io",
+		faucetUrl: "https://faucet.quicknode.com/blast/sepolia",
+		mintCollectionAddress:
+			blastSepoliaContractAddresses["StandardERC721AModule#StandardERC721A"],
+		gaslessMintCollectionAddress:
+			blastSepoliaContractAddresses["GaslessERC721AModule#GaslessERC721A"],
+		soulboundCollectionAddress:
+			blastSepoliaContractAddresses["SoulboundERC721AModule#SoulboundERC721A"],
 	},
 ];

@@ -1,6 +1,8 @@
 "use client";
 
-import { useWeb3ModalTheme } from "@web3modal/ethers/react";
+import { Button } from "@/components/ui/button";
+import { useWalletAvailable, useWeb3ModalTheme } from "@/context/web3modal";
+import { AppKitButton } from "@reown/appkit/react";
 import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,9 +12,9 @@ import { ModeToggle } from "./mode-toggle";
 import NavMenu from "./nav-menu";
 
 export default function Header() {
-	const navItems = [{ label: "Mint", href: "/mint" }];
 	const { theme } = useTheme();
 	const { setThemeMode } = useWeb3ModalTheme();
+	const isWalletAvailable = useWalletAvailable();
 
 	useEffect(() => {
 		if (theme) {
@@ -38,7 +40,18 @@ export default function Header() {
 					<div className="hidden lg:block">
 						<NavMenu />
 					</div>
-					<w3m-button />
+					{isWalletAvailable ? (
+						<AppKitButton />
+					) : (
+						<Button
+							variant="outline"
+							size="sm"
+							disabled
+							title="Wallet connection is unavailable because NEXT_PUBLIC_PROJECT_ID is not configured."
+						>
+							Wallet Unavailable
+						</Button>
+					)}
 					<ModeToggle />
 				</div>
 			</div>

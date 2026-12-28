@@ -1,9 +1,29 @@
 import { ethers } from "ethers";
+import { gaslessErrors } from "./gasless-errors";
+
+function getRelayerPrivateKey(): string | undefined {
+	const privateKey = process.env.RELAYER_PRIVATE_KEY;
+	if (typeof privateKey !== "string") {
+		return undefined;
+	}
+
+	const trimmed = privateKey.trim();
+	return trimmed.length > 0 ? trimmed : undefined;
+}
+
+export const isRelayerConfigured = (): boolean => {
+	return getRelayerPrivateKey() !== undefined;
+};
 
 export const getRelayerWallet = () => {
-	const privateKey = process.env.RELAYER_PRIVATE_KEY;
+	const privateKey = getRelayerPrivateKey();
 	if (!privateKey) {
-		throw new Error("RELAYER_PRIVATE_KEY is not set in environment variables");
+		throw gaslessErrors.relayerConfig();
 	}
-	return new ethers.Wallet(privateKey);
+
+	try {
+		return new ethers.Wallet(privateKey);
+	} catch {
+		throw gaslessErrors.relayerConfig();
+	}
 };

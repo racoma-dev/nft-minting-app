@@ -1,6 +1,6 @@
 import { gaslessERC721AbiMap } from "@/config/abi-map";
 import type { NetworkConfig } from "@/config/network-config";
-import { useWeb3ModalAccount } from "@web3modal/ethers/react";
+import { useWeb3ModalAccount } from "@/context/web3modal";
 import { ethers } from "ethers";
 import { useCallback, useEffect, useState } from "react";
 

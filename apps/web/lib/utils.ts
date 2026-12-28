@@ -11,8 +11,7 @@ const withProtocol = (url: string) =>
 		: `https://${url}`;
 
 export const getURL = () => {
-	const url =
-		process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+	const url = process.env.NEXT_PUBLIC_SITE_URL;
 
 	return url ? withProtocol(url) : `http://localhost:${process.env.PORT || 3000}`;
 };

@@ -1,5 +1,6 @@
 import MintQuantitySelector from '@/components/mint-quantity-selector';
 import SupplyDisplay from '@/components/supply-display';
+import { isSbtSoldOut } from '@/lib/sbt-supply';
 import { Button } from '@/components/ui/button';
 import type { NetworkConfig } from '@/config/network-config';
 import { faGasPump } from '@fortawesome/free-solid-svg-icons';
@@ -18,6 +19,7 @@ interface MintFormProps {
   setIsMinting: (isMinting: boolean) => void;
   maxSupply: number | null;
   totalSupply: number | null;
+  remainingTotalSupply: number | null;
   remainingMintAmount: number | null;
   error: string | null;
   currentNetworkId: string | null;
@@ -35,6 +37,7 @@ const MintForm: FC<MintFormProps> = ({
   setIsMinting,
   maxSupply,
   totalSupply,
+  remainingTotalSupply,
   remainingMintAmount,
   error,
   currentNetworkId,
@@ -43,14 +46,17 @@ const MintForm: FC<MintFormProps> = ({
   onMintSuccess,
   mintSuccess,
 }) => {
-  const isSoldOut = maxSupply !== null && totalSupply !== null && totalSupply >= maxSupply;
+  const isSoldOut = isSbtSoldOut(remainingTotalSupply);
 
   return (
     <>
       <div className="flex justify-center lg:justify-start mb-6 text-primary">
         {!error && (
           <div className="bg-primary-foreground py-2 px-4 rounded-lg mr-4 shadow-inner">
-            <RemainingMintAmountDisplay remainingMintAmount={remainingMintAmount} />
+            <RemainingMintAmountDisplay
+              remainingMintAmount={remainingMintAmount}
+              remainingTotalSupply={remainingTotalSupply}
+            />
           </div>
         )}
         <SupplyDisplay maxSupply={maxSupply} totalSupply={totalSupply} error={error} />

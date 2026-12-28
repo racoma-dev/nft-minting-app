@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import standardERC721A_59141 from "../../../contract/ignition/deployments/chain-59141/artifacts/StandardERC721AModule#StandardERC721A.json";
 import standardERC721A_80002 from "../../../contract/ignition/deployments/chain-80002/artifacts/StandardERC721AModule#StandardERC721A.json";
 import standardERC721A_84532 from "../../../contract/ignition/deployments/chain-84532/artifacts/StandardERC721AModule#StandardERC721A.json";

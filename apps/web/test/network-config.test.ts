@@ -3,10 +3,11 @@ import {
 	soulboundERC721AbiMap,
 	standardERC721AbiMap,
 } from "@/config/abi-map";
-import { networkConfig } from "@/config/network-config";
+import { deprecatedNetworkConfig, networkConfig } from "@/config/network-config";
 import { describe, expect, it } from "vitest";
 
 const undeployedNetworkIds = new Set(["97"]);
+const deprecatedNetworkIds = new Set(["97", "168587773"]);
 
 const abiMaps = {
 	standard: standardERC721AbiMap,
@@ -35,8 +36,66 @@ describe("network config と ABI map の整合性", () => {
 		expect(new Set(networkIds).size).toBe(networkIds.length);
 	});
 
+	it("アクティブネットワークにBlastとBSCを含めない", () => {
+		const activeNetworkIds = new Set(
+			networkConfig.map((network) => network.networkId),
+		);
+
+		for (const deprecatedId of deprecatedNetworkIds) {
+			expect(activeNetworkIds.has(deprecatedId)).toBe(false);
+		}
+		expect(networkConfig.map((network) => network.networkId)).toEqual([
+			"11155111",
+			"80002",
+			"11155420",
+			"421614",
+			"84532",
+			"59141",
+		]);
+	});
+
+	it("BlastとBSCの履歴設定とABIは保存される", () => {
+		const deprecatedIds = new Set(
+			deprecatedNetworkConfig.map((network) => network.networkId),
+		);
+
+		expect(deprecatedIds).toEqual(deprecatedNetworkIds);
+		for (const network of deprecatedNetworkConfig) {
+			if (network.networkId === "97") {
+				expect(network.mintCollectionAddress).toBe("");
+				expect(network.gaslessMintCollectionAddress).toBe("");
+				expect(network.soulboundCollectionAddress).toBe("");
+				continue;
+			}
+			expectAddress(
+				network.mintCollectionAddress,
+				`${network.networkName} historical standard address`,
+			);
+			expectAddress(
+				network.gaslessMintCollectionAddress,
+				`${network.networkName} historical gasless address`,
+			);
+			expectAddress(
+				network.soulboundCollectionAddress,
+				`${network.networkName} historical soulbound address`,
+			);
+			expectAbiArtifact(
+				standardERC721AbiMap[network.networkId],
+				`${network.networkName} historical standard ABI`,
+			);
+			expectAbiArtifact(
+				gaslessERC721AbiMap[network.networkId],
+				`${network.networkName} historical gasless ABI`,
+			);
+			expectAbiArtifact(
+				soulboundERC721AbiMap[network.networkId],
+				`${network.networkName} historical soulbound ABI`,
+			);
+		}
+	});
+
 	it("未デプロイネットワークは空アドレスと空ABI mapを明示的に持つ", () => {
-		for (const network of networkConfig.filter((entry) =>
+		for (const network of deprecatedNetworkConfig.filter((entry) =>
 			undeployedNetworkIds.has(entry.networkId),
 		)) {
 			expect(network.mintCollectionAddress).toBe("");
@@ -49,9 +108,12 @@ describe("network config と ABI map の整合性", () => {
 	});
 
 	it("デプロイ済みネットワークは各collection addressとABI artifactを持つ", () => {
-		for (const network of networkConfig.filter(
-			(entry) => !undeployedNetworkIds.has(entry.networkId),
-		)) {
+		for (const network of [
+			...networkConfig,
+			...deprecatedNetworkConfig.filter(
+				(entry) => !undeployedNetworkIds.has(entry.networkId),
+			),
+		]) {
 			expectAddress(
 				network.mintCollectionAddress,
 				`${network.networkName} standard address`,
@@ -80,15 +142,16 @@ describe("network config と ABI map の整合性", () => {
 		}
 	});
 
-	it("ABI mapのnetworkIdはnetworkConfigと一致する", () => {
-		const configuredNetworkIds = new Set(
-			networkConfig.map((network) => network.networkId),
-		);
+	it("ABI mapのnetworkIdはアクティブと履歴ネットワークの和集合と一致する", () => {
+		const configuredNetworkIds = new Set([
+			...networkConfig.map((network) => network.networkId),
+			...deprecatedNetworkConfig.map((network) => network.networkId),
+		]);
 
 		for (const [mapName, abiMap] of Object.entries(abiMaps)) {
 			expect(
 				Object.keys(abiMap).sort(),
-				`${mapName} ABI map should use the same networkIds as networkConfig`,
+				`${mapName} ABI map should include active and historical networkIds`,
 			).toEqual([...configuredNetworkIds].sort());
 		}
 	});
